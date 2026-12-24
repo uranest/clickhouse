@@ -9,8 +9,8 @@ fn database() String:
     return self.login.name
 
 fn path(format String) String:
-    user String = urlEncode(self.login.user)
-    password String = urlEncode(self.login.password)
+    user String = urlEncode(self.login.account.name)
+    password String = urlEncode(self.login.account.password)
     name String = urlEncode(self.database())
     query String = $"/?database={name}&user={user}&password={password}"
 

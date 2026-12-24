@@ -1,7 +1,12 @@
 struct Login:
     host String
     port i32
-    user String
-    password String
+    account Clickhouse::User
     name String
     timeout i32
+
+    pub fn new(host String, port i32) Clickhouse::Login:
+        login Clickhouse::Login
+        login.host = host
+        login.port = port
+        return login

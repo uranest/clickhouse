@@ -24,13 +24,9 @@ use "@/core"
 use "@/clickhouse"
 
 fn main() i32:
-    login Clickhouse::Login = {
-        host: "127.0.0.1",
-        port: 8123,
-        user: "default",
-        password: "",
-        name: "default"
-    }
+    login Clickhouse::Login = Clickhouse::Login::new("127.0.0.1", 8123)
+    login.account = Clickhouse::User::new("default", "", "")
+    login.name = "default"
     db Clickhouse = match Clickhouse::open(login):
                     case fail(why):
                         io::fatal(why)
@@ -56,7 +52,10 @@ fn main() i32:
 
 | Call | Result |
 |---|---|
-| `Clickhouse::open(login)` | `Promise<Clickhouse>`; `Clickhouse::Login` fields `host`, `port`, `user`, `password`, `name`, `timeout` |
+| `Clickhouse::User::new(name, role, password)` | account for login and `addUser` |
+| `Clickhouse::Login::new(host, port)` | login for that host and port |
+| `Clickhouse::open(login)` | `Promise<Clickhouse>`; `login.account` is the user, `login.name` is the database |
+| `db.addUser(user)` | `Status`; creates the user and grants `user.role` when it is set |
 | `db.exec(sql)` | `Status` |
 | `db.query(sql)` | `Promise<Rows>` |
 | `db.close()` | `Status` |

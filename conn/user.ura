@@ -1,0 +1,14 @@
+fn addUser(user Clickhouse::User) Status:
+    if user.name.size == 0:
+        return Status::fail("clickhouse addUser: name is empty\n")
+    sql String = $"CREATE USER {clickhouseQuoteIdent(user.name)} IDENTIFIED BY {clickhouseQuoteText(user.password)}"
+    match self.exec(sql):
+        case fail(why):
+            return Status::fail(why)
+        case pending():
+            return Status::fail("clickhouse addUser: pending\n")
+        case ok():
+    if user.role.size == 0:
+        return Status::ok()
+    grant String = $"GRANT {clickhouseQuoteIdent(user.role)} TO {clickhouseQuoteIdent(user.name)}"
+    return self.exec(grant)

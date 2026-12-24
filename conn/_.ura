@@ -8,6 +8,7 @@ struct Clickhouse:
     use "./url"
     use "./open"
     use "./run"
+    use "./user"
 
 operator = (left &Clickhouse, right &Clickhouse):
     left.login = right.login
