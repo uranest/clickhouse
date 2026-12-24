@@ -62,6 +62,8 @@ fn main() i32:
 
 `port` `0` means `8123`. An empty `name` means `default`.
 
+This package has no C library. It talks to ClickHouse over HTTP through `@/http`. `ura install clickhouse` is enough.
+
 ## Tests
 
 ```
