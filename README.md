@@ -5,7 +5,7 @@
 <h1 align="center">clickhouse</h1>
 
 <p align="center">
-  ClickHouse over HTTP for <a href="https://github.com/uranest/ura">ura</a>.
+  ClickHouse driver for <a href="https://github.com/uranest/ura">Ura</a> over HTTP.
 </p>
 
 <p align="center">
