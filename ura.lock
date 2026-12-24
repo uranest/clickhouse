@@ -1,0 +1,4 @@
+dep core 0.0.1 https://github.com/uranest/core 4bd1162
+dep http 0.0.2 https://github.com/uranest/http 94f57e0
+dep json 0.0.1 https://github.com/uranest/json 718907b
+dep test 0.0.1 https://github.com/uranest/test a05a8e4
