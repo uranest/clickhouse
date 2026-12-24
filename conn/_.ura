@@ -1,0 +1,14 @@
+type Row = Strings
+type Rows = Array<Strings>
+
+struct Clickhouse:
+    login Clickhouse::Login
+    open bool
+
+    use "./url"
+    use "./open"
+    use "./run"
+
+operator = (left &Clickhouse, right &Clickhouse):
+    left.login = right.login
+    left.open = right.open

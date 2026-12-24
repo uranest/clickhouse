@@ -1,0 +1,20 @@
+fn port() i32:
+    if self.login.port == 0:
+        return 8123
+    return self.login.port
+
+fn database() String:
+    if self.login.name.size == 0:
+        return String::new("default")
+    return self.login.name
+
+fn path(format String) String:
+    user String = urlEncode(self.login.user)
+    password String = urlEncode(self.login.password)
+    name String = urlEncode(self.database())
+    query String = $"/?database={name}&user={user}&password={password}"
+
+    if format.size > 0:
+        query.join($"&default_format={format}")
+
+    return query

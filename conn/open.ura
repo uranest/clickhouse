@@ -1,0 +1,46 @@
+fn failText(prefix String, reply Http::Reply) String:
+    body String = reply.body.trim()
+
+    if body.size == 0:
+        code i32 = reply.status as i32
+        return $"{prefix}: HTTP {code}\n"
+
+    return $"{prefix}: {body}\n"
+
+pub fn open(login Clickhouse::Login) Promise<Clickhouse>:
+    db Clickhouse
+    db.login = login
+    db.open = False
+
+    if login.host.size == 0:
+        return Promise::fail("clickhouse open: host is empty\n")
+
+    client Http::Client = Http::Client::tcp(login.host, db.port())
+    ping Http::Reply = match client.get("/ping"):
+                       case fail(e):
+                           return Promise::fail($"clickhouse open {login.host}:{db.port()}: {e}")
+                       case pending():
+                           return Promise::fail("clickhouse open: pending\n")
+                       case ok(got):
+                           got
+
+    if (ping.status as i32) != 200:
+        return Promise::fail(db.failText("clickhouse open", ping))
+
+    probe Http::Reply = match client.post(db.path(""), "SELECT 1"):
+                        case fail(e):
+                            return Promise::fail($"clickhouse open {login.host}:{db.port()}: {e}")
+                        case pending():
+                            return Promise::fail("clickhouse open: pending\n")
+                        case ok(got):
+                            got
+
+    if (probe.status as i32) >= 400:
+        return Promise::fail(db.failText("clickhouse open", probe))
+
+    db.open = True
+    return Promise::ok(db)
+
+fn close() Status:
+    self.open = False
+    return Status::ok()

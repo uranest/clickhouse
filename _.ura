@@ -1,0 +1,26 @@
+// uranest/clickhouse — ClickHouse over its HTTP interface.
+//
+//     use "@/clickhouse"
+//     login Clickhouse::Login = {host: "127.0.0.1", port: 8123, user: "default", password: "", name: "default"}
+//     match Clickhouse::open(login):
+//         case ok(db): db.query("SELECT 1")
+//         case fail(e): io::err(e.chars())
+//
+// Apps: prefer @/db once that facade grows a ClickHouse driver.
+
+use "@/core"
+use "@/http"
+use "@/json"
+
+mod Clickhouse:
+    use "./login"
+
+operator = (left &Clickhouse::Login, right &Clickhouse::Login):
+    left.host = right.host
+    left.port = right.port
+    left.user = right.user
+    left.password = right.password
+    left.name = right.name
+    left.timeout = right.timeout
+
+use "./conn"
