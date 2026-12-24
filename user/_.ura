@@ -4,8 +4,4 @@ struct User:
     password String
 
     pub fn new(name String, role String, password String) Clickhouse::User:
-        user Clickhouse::User
-        user.name = name
-        user.role = role
-        user.password = password
-        return user
+        return {name: name, role: role, password: password}

@@ -8,9 +8,7 @@ fn failText(prefix String, reply Http::Reply) String:
     return $"{prefix}: {body}\n"
 
 pub fn open(login Clickhouse::Login) Promise<Clickhouse>:
-    db Clickhouse
-    db.login = login
-    db.open = False
+    db Clickhouse = {login: login, open: False}
 
     if login.host.size == 0:
         return Promise::fail("clickhouse open: host is empty\n")

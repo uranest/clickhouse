@@ -6,7 +6,4 @@ struct Login:
     timeout i32
 
     pub fn new(host String, port i32) Clickhouse::Login:
-        login Clickhouse::Login
-        login.host = host
-        login.port = port
-        return login
+        return {host: host, port: port}
