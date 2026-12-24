@@ -1,0 +1,63 @@
+use "@/core"
+use "@/clickhouse"
+use "@/test"
+
+fn envOr(name String, fallback String) String:
+    got Maybe<String> = env::get(name)
+
+    return match got:
+           case some(text): text
+           case none():     fallback
+
+fn portOf(text String) i32:
+    n i32 = 0
+
+    if text.size == 0:
+        return 8123
+
+    for i in Range::new(0, text.size):
+        code i32 = (text.data[i] as u8) as i32
+        if code < 48 or code > 57:
+            return 8123
+        n = n * 10 + (code - 48)
+
+    if n == 0:
+        return 8123
+    return n
+
+chUser String = envOr("CLICKHOUSE_USER", "")
+
+if chUser.size == 0:
+    test::skip("clickhouse", "CLICKHOUSE_USER is empty")
+    return test::finish()
+
+login Clickhouse::Login = {
+    host: envOr("CLICKHOUSE_HOST", "127.0.0.1"),
+    port: portOf(envOr("CLICKHOUSE_PORT", "8123")),
+    user: chUser,
+    password: envOr("CLICKHOUSE_PASSWORD", ""),
+    name: envOr("CLICKHOUSE_DB", "default")
+}
+
+db Clickhouse = match Clickhouse::open(login):
+                case fail(e):
+                    return test::bail("open", e.trim())
+                case pending():
+                    return test::bail("open", "pending")
+                case ok(got):
+                    got
+
+match db.query("SELECT 1 AS n, 'ok' AS s"):
+    case fail(e):
+        test::fail("query", e.trim())
+    case pending():
+        test::fail("query", "pending")
+    case ok(rows):
+        test::same("rows", rows.size, 1)
+        if rows.size == 1:
+            test::same("n", rows[0][0], "1")
+            test::same("s", rows[0][1], "ok")
+
+test::status("close", db.close())
+
+return test::finish()
