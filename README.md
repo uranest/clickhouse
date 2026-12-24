@@ -32,11 +32,10 @@ fn main() i32:
         name: "default"
     }
     db Clickhouse = match Clickhouse::open(login):
-                    case fail(e):
-                        io::err(e.chars())
+                    case fail(why):
+                        io::fatal(why)
                         return 1
-                    case ok(got):
-                        got
+                    case ok(got): got
 
     match db.query("SELECT 1 AS n"):
         case fail(e):
