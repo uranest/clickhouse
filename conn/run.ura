@@ -1,0 +1,67 @@
+fn readRows(doc Json) Promise<Rows>:
+    rows Rows
+    meta Json = doc.field("meta")
+    data Json = doc.field("data")
+
+    if data.kind != Json::JsonKind::LIST:
+        return Promise::fail("clickhouse query: reply has no data\n")
+
+    for r in Range::new(0, data.list.size):
+        item Json = data.at(r)
+        row Row
+
+        if meta.kind == Json::JsonKind::LIST:
+            for c in Range::new(0, meta.list.size):
+                col Json = meta.at(c)
+                name String = col.textAt("name")
+                row.push(item.field(name).asString())
+        else:
+            for c in Range::new(0, item.keys.size):
+                row.push(item.field(item.keys[c]).asString())
+
+        rows.push(row)
+
+    return Promise::ok(rows)
+
+fn send(sql String, format String) Promise<Http::Reply>:
+    if not self.open:
+        return Promise::fail("clickhouse: not open\n")
+
+    client Http::Client = Http::Client::tcp(self.login.host, self.port())
+    return client.post(self.path(format), sql)
+
+fn exec(sql String) Status:
+    reply Http::Reply = match self.send(sql, ""):
+                        case fail(e):
+                            return Status::fail(e)
+                        case pending():
+                            return Status::fail("clickhouse exec: pending\n")
+                        case ok(got):
+                            got
+
+    if (reply.status as i32) >= 400:
+        return Status::fail(self.failText("clickhouse exec", reply))
+
+    return Status::ok()
+
+fn query(sql String) Promise<Rows>:
+    reply Http::Reply = match self.send(sql, "JSON"):
+                        case fail(e):
+                            return Promise::fail(e)
+                        case pending():
+                            return Promise::fail("clickhouse query: pending\n")
+                        case ok(got):
+                            got
+
+    if (reply.status as i32) >= 400:
+        return Promise::fail(self.failText("clickhouse query", reply))
+
+    doc Json = match Json::parse(reply.body):
+               case fail(e):
+                   return Promise::fail($"clickhouse query: {e}")
+               case pending():
+                   return Promise::fail("clickhouse query: pending\n")
+               case ok(got):
+                   got
+
+    return self.readRows(doc)
