@@ -5,9 +5,7 @@ use "@/test"
 fn envOr(name String, fallback String) String:
     got Maybe<String> = env::get(name)
 
-    return match got:
-           case some(text): text
-           case none():     fallback
+    return got ? fallback
 
 fn portOf(text String) i32:
     n i32 = 0
